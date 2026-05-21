@@ -15,8 +15,9 @@ class CodeHealer:
         Sends the original code and diagnostics report to Groq to get a fully corrected code file.
         Returns the healed code as a string.
         """
+        from core.exceptions import HealingError
         if not self.api_key:
-            raise ValueError("Groq API Key is missing. Please enter your API key in the sidebar.")
+            raise HealingError("Groq API Key is missing. Please enter your API key in the sidebar.")
             
         if not self.issues:
             return self.code_content # No issues to heal
@@ -61,4 +62,4 @@ class CodeHealer:
             return healed_code
             
         except Exception as e:
-            raise RuntimeError(f"Groq API Error: {str(e)}")
+            raise HealingError(f"Groq API Error: {str(e)}") from e

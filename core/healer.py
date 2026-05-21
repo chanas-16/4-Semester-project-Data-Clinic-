@@ -23,9 +23,9 @@ class HealerEngine:
                 if pd.api.types.is_numeric_dtype(self.df[col]):
                     # Fill numeric with median
                     median_val = self.df[col].median()
-                    self.df[col].fillna(median_val, inplace=True)
+                    self.df[col] = self.df[col].fillna(median_val)
                 else:
                     # Fill object/string with 'Unknown'
-                    self.df[col].fillna('Unknown', inplace=True)
+                    self.df[col] = self.df[col].fillna('Unknown')
                     
         return self.df

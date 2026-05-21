@@ -17,9 +17,9 @@ class MainController:
         
     def load_dataset(self, filepath: str):
         """Called by the view when the user selects a file to load."""
-        success, message = self.model.load_file(filepath)
-        
-        if success:
+        from core.exceptions import FileLoadError
+        try:
+            message = self.model.load_file(filepath)
             file_type = self.model.file_type
             if file_type == 'dataset':
                 df = self.model.get_dataframe()
@@ -35,12 +35,14 @@ class MainController:
                     self.view.set_status(message, is_error=False)
                 else:
                     self.view.set_status("Code file loaded but content is empty.", is_error=True)
-        else:
-            self.view.show_error("Load Error", message)
-            self.view.set_status(message, is_error=True)
+        except FileLoadError as e:
+            self.view.show_error("Load Error", str(e))
+            self.view.set_status(str(e), is_error=True)
 
     def run_diagnostics(self):
         """Initialises the appropriate diagnosis engine depending on the loaded file type."""
+        from core.exceptions import AnalysisError
+        
         file_type = self.model.file_type
         if not file_type:
             self.view.show_error("Error", "No file loaded to diagnose.")
@@ -65,12 +67,17 @@ class MainController:
                 issues = engine.run_diagnostics()
                 self.view.display_diagnostics(issues, file_type='code')
                 
-        except Exception as e:
+        except AnalysisError as e:
             self.view.show_error("Diagnostics Error", str(e))
+            self.view.set_status(f"Diagnostics failed: {str(e)}", is_error=True)
+        except Exception as e:
+            self.view.show_error("System Error", f"An unexpected error occurred: {str(e)}")
             self.view.set_status(f"Diagnostics failed: {str(e)}", is_error=True)
 
     def heal_dataset(self):
         """Initialises the appropriate healer engine to resolve errors, then reloads view contents."""
+        from core.exceptions import HealingError, AnalysisError
+        
         file_type = self.model.file_type
         if not file_type:
             self.view.show_error("Error", "No file loaded to heal.")
@@ -116,8 +123,11 @@ class MainController:
                 self.view.show_info("Auto-Heal Success", "The source code has been repaired using AI!")
                 self.view.set_status("Code healed successfully!", is_error=False)
                 
-        except Exception as e:
+        except (HealingError, AnalysisError) as e:
             self.view.show_error("Auto-Heal Error", str(e))
+            self.view.set_status(f"Healing failed: {str(e)}", is_error=True)
+        except Exception as e:
+            self.view.show_error("System Error", f"An unexpected error occurred during healing: {str(e)}")
             self.view.set_status(f"Healing failed: {str(e)}", is_error=True)
 
     def export_dataset(self, filepath: str):

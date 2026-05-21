@@ -36,8 +36,9 @@ class CodeAnalyzer:
         Sends the code to Groq to retrieve a structured list of issues.
         Returns a dict conforming to code analysis schema.
         """
+        from core.exceptions import AnalysisError
         if not self.api_key:
-            raise ValueError("Groq API Key is missing. Please enter your API key in the sidebar.")
+            raise AnalysisError("Groq API Key is missing. Please enter your API key in the sidebar.")
 
         language = self.get_language()
         total_lines = len(self.code_content.splitlines())
@@ -92,4 +93,4 @@ class CodeAnalyzer:
             return issues
             
         except Exception as e:
-            raise RuntimeError(f"Groq API Error: {str(e)}")
+            raise AnalysisError(f"Groq API Error: {str(e)}") from e
